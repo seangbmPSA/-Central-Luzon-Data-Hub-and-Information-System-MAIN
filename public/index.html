@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLDHIS · Central Luzon Data Hub and Information System</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="app">
+
+  <!-- ===== Left sidebar ===== -->
+  <aside id="sidebar" class="sidebar">
+    <a class="sidebar-brand" href="#home">
+      <span class="brand-mark">CL</span>
+      <span class="brand-text">
+        <strong>CLDHIS</strong>
+        <small>Central Luzon Data Hub and Information System</small>
+      </span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Main menu">
+      <p class="nav-heading">Menu</p>
+      <a href="#home"      data-view="home"><span class="nav-icon">🏠</span>Home</a>
+      <a href="#dashboard" data-view="dashboard"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="#files"     data-view="files"><span class="nav-icon">🗂️</span>My files</a>
+      <a href="#submissions" data-view="submissions" id="nav-submissions" hidden><span class="nav-icon">📤</span>My submissions<span id="submissions-badge" class="badge" hidden>0</span></a>
+      <a href="#review" data-view="review" id="nav-review" hidden><span class="nav-icon">✅</span>For approval<span id="review-badge" class="badge" hidden>0</span></a>
+      <a class="nav-link js-drive" href="#files" target="_blank" rel="noopener"><span class="nav-icon">⬆️</span>For Publication</a>
+
+      <p class="nav-heading">Information</p>
+      <a href="#about"   data-view="about"><span class="nav-icon">ℹ️</span>About</a>
+      <a href="#help"    data-view="help"><span class="nav-icon">❓</span>Help &amp; FAQ</a>
+      <a href="#contact" data-view="contact"><span class="nav-icon">✉️</span>Contact us</a>
+
+      <p class="nav-heading">Account</p>
+      <a href="#profile" data-view="profile"><span class="nav-icon">👤</span>My profile</a>
+      <a href="#admin" data-view="admin" id="nav-admin" hidden><span class="nav-icon">🛡️</span>Account requests<span id="pending-badge" class="badge" hidden>0</span></a>
+      <a href="#messages" data-view="messages" id="nav-messages" hidden><span class="nav-icon">📨</span>Messages<span id="messages-badge" class="badge" hidden>0</span></a>
+      <a href="#trash" data-view="trash" id="nav-trash" class="nav-sub" hidden><span class="nav-icon">🗑️</span>Trash</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <span id="avatar" class="avatar">?</span>
+        <span class="sidebar-user-text">
+          <strong id="sidebar-name">&nbsp;</strong>
+          <small id="sidebar-username"></small>
+        </span>
+      </div>
+      <button id="logout-button" class="logout" type="button">Log out</button>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <!-- ===== Page content ===== -->
+  <div class="content">
+    <header class="topbar">
+      <button id="menu-button" class="menu-button" type="button" aria-label="Open menu">☰</button>
+      <h1 id="page-title">Home</h1>
+      <a class="button primary" data-upload href="#files" target="_blank" rel="noopener">⬆ Upload files</a>
+    </header>
+
+    <div id="message-banner" class="notice-banner" role="status" hidden>
+      <span>📨 You have <strong id="banner-count">new messages</strong> from Contact us.</span>
+      <a href="#messages">View messages</a>
+      <button id="banner-close" type="button" aria-label="Dismiss">✕</button>
+    </div>
+
+    <main class="page">
+
+      <!-- HOME -->
+      <section id="view-home" class="view">
+        <div class="welcome">
+          <h2 id="greeting">Welcome</h2>
+          <p>Central Luzon Data Hub and Information System (CLDHIS): one place to reach
+             and find your data files on the PSA drive.</p>
+          <div class="welcome-actions">
+            <a class="button light" data-upload href="#files" target="_blank" rel="noopener">⬆ Upload files</a>
+            <a class="button ghost" href="#files">Browse my files</a>
+          </div>
+        </div>
+
+        <!-- The number cards depend on the role: app.js fills them in -->
+        <div class="stat-grid" data-stat-grid></div>
+
+        <!-- The dashboard space -->
+        <div class="card dash-card">
+          <div class="dash-header">
+            <h3>Dashboard</h3>
+            <a href="#dashboard">Open full dashboard →</a>
+          </div>
+          <div class="dash-space" data-dash></div>
+        </div>
+
+        <div class="feature-grid">
+          <a class="card feature" href="#files">
+            <span class="feature-icon">🔍</span>
+            <h3>Find files</h3>
+            <p>Browse the shared PSA drive folder, search by name and sort.</p>
+          </a>
+          <a class="card feature" href="#help">
+            <span class="feature-icon">❓</span>
+            <h3>Need help?</h3>
+            <p>Short answers to common questions.</p>
+          </a>
+          <a class="card feature" href="#contact">
+            <span class="feature-icon">✉️</span>
+            <h3>Get in touch</h3>
+            <p>Send a message to the administrators.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view" hidden>
+        <div class="stat-grid" data-stat-grid></div>
+
+        <div class="card dash-card">
+          <div class="dash-header"><h3>Data dashboard</h3></div>
+          <div class="dash-space tall" data-dash></div>
+        </div>
+
+        <div class="dashboard-panels">
+          <div class="card panel">
+            <h3>File types in the drive</h3>
+            <div id="type-bars"></div>
+          </div>
+          <div class="card panel">
+            <h3>Recently added</h3>
+            <ul id="recent-list" class="recent-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY FILES (listed from the shared PSA drive) -->
+      <section id="view-files" class="view" hidden>
+        <div class="toolbar">
+          <h2>My files <span id="count" class="muted"></span></h2>
+          <input id="search" type="search" placeholder="Search files...">
+          <select id="sort">
+            <option value="new">Newest first</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="size">Largest first</option>
+          </select>
+          <button id="refresh-files" type="button">Refresh</button>
+          <a class="button primary" data-upload href="#files" target="_blank" rel="noopener">⬆ Upload files</a>
+        </div>
+        <nav id="breadcrumb" class="breadcrumb" aria-label="Folder" hidden></nav>
+        <div id="drive-connect" class="card text-card connect-card" hidden>
+          <h3>Connect to the PSA drive</h3>
+          <p id="connect-message" class="muted">Connect your PSA drive account to see the files.</p>
+          <p>The drive asks for a one-time code (OTP) when you sign in, so you sign in on the drive's own page.
+             Press the button, sign in there (username, password and OTP), approve access, then come back to this page.
+             CLDHIS never sees your password or OTP.</p>
+          <p id="connect-status" class="form-message" role="status" hidden></p>
+          <button id="connect-button" class="primary" type="button">Connect to the PSA drive</button>
+        </div>
+        <p id="files-error" class="form-message error" role="alert" hidden></p>
+        <ul id="file-list" class="file-list"></ul>
+        <p id="empty" class="muted center" hidden></p>
+        <p class="muted center" id="limit">These files are listed from the shared PSA drive. Connect to the PSA VPN to open or download them.</p>
+      </section>
+
+      <!-- ABOUT  (edit this text to describe your organisation) -->
+      <section id="view-about" class="view" hidden>
+        <div class="card text-card">
+          <h2>About CLDHIS</h2>
+          <p>The <strong>Central Luzon Data Hub and Information System (CLDHIS)</strong> is a central
+             place to store, organise and find data files and information for Central Luzon
+             (Region III).</p>
+          <p>Accounts are reviewed by an administrator before they can log in. Files are kept on the PSA drive
+             and listed here under <em>My files</em>.</p>
+
+          <h3>Provinces covered</h3>
+          <ul class="chips">
+            <li>Aurora</li><li>Bataan</li><li>Bulacan</li><li>Nueva Ecija</li>
+            <li>Pampanga</li><li>Tarlac</li><li>Zambales</li>
+          </ul>
+
+          <h3>What you can do here</h3>
+          <ul class="bullets">
+            <li>Upload files to the PSA drive with <em>Upload files</em> (the drive needs the PSA VPN)</li>
+            <li>Browse, search, open and download the files in the shared drive folder</li>
+            <li>Follow your numbers on the dashboard</li>
+            <li>Send a message to the administrators from <em>Contact us</em></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- HELP -->
+      <section id="view-help" class="view" hidden>
+        <div class="card text-card">
+          <h2>Help &amp; FAQ</h2>
+          <details open>
+            <summary>How do I upload a file?</summary>
+            <p>Click <strong>Upload files</strong> (top right, or on My files). It opens your agency's folder in the PSA drive in a
+               new tab, where you can add your files. The drive needs the <strong>PSA VPN</strong>, so connect to it first.</p>
+          </details>
+          <details>
+            <summary>Why can't I see my files, or why does My files show an error?</summary>
+            <p>The file list is read from the PSA drive. The first time after you log in, press
+               <em>Connect to the PSA drive</em> on My files and sign in on the drive page (with your OTP).
+               If the computer running CLDHIS is not connected to the
+               PSA VPN, the list can't load. Connect to the VPN and press <em>Refresh</em> on
+               <a href="#files">My files</a>. To open or download a file you also need the VPN on your own computer.</p>
+          </details>
+          <details>
+            <summary>How do I find, open or download a file?</summary>
+            <p>Open <a href="#files">My files</a>. Use the search box to find a file by name and click a folder to go inside it.
+               Click a file's name to see it in the drive, or use the <em>Download</em> button.
+               Files are added and deleted in the drive itself.</p>
+          </details>
+          <details>
+            <summary>Who can see the files?</summary>
+            <p>Everyone with an approved CLDHIS account sees the same shared drive folder.</p>
+          </details>
+          <details>
+            <summary>What are the roles, and how are files approved?</summary>
+            <p><strong>Data Stewards</strong> submit files from <em>My submissions</em>. A <strong>Data Owner</strong> of the
+               same agency reviews each one in <em>For approval</em>: approve (the file is published to the agency's folder in the
+               PSA drive), return it for revision with a comment, or reject it. <strong>Administrators</strong> approve accounts and can
+               review files from any agency.</p>
+          </details>
+          <details>
+            <summary>I created an account but can't log in.</summary>
+            <p>New accounts must be approved by an administrator first. You can log in once it is approved.
+               If you wait a long time, ask your administrator.</p>
+          </details>
+          <details>
+            <summary>How do I change my password?</summary>
+            <p>Go to <a href="#profile">My profile</a> and use the <em>Change password</em> form.</p>
+          </details>
+          <details>
+            <summary>I forgot my password.</summary>
+            <p>Send a message from <a href="#contact">Contact us</a> or ask an administrator to reset it for you.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="view-contact" class="view" hidden>
+        <div class="card text-card narrow">
+          <h2>Contact us</h2>
+          <p class="muted">Send a message to the administrators. We'll reply to
+             <strong id="contact-email">your email address</strong>.</p>
+          <form id="contact-form" class="stack-form">
+            <label for="contact-subject">Subject</label>
+            <input id="contact-subject" name="subject" type="text" maxlength="100" required>
+
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="7" maxlength="2000" required></textarea>
+
+            <p id="contact-feedback" class="form-message" role="status" hidden></p>
+            <button id="contact-button" class="primary" type="submit">Send message</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="view-profile" class="view" hidden>
+        <div class="two-col">
+          <div class="card text-card">
+            <h2>My profile</h2>
+            <dl class="details">
+              <dt>First name</dt><dd id="profile-first"></dd>
+              <dt>Last name</dt><dd id="profile-last"></dd>
+              <dt>Email</dt><dd id="profile-email"></dd>
+              <dt>Contact number</dt><dd id="profile-phone"></dd>
+              <dt>Agency</dt><dd id="profile-agency"></dd>
+              <dt>Position</dt><dd id="profile-position"></dd>
+              <dt>Role</dt><dd id="profile-role"></dd>
+              <dt>Username</dt><dd id="profile-username"></dd>
+            </dl>
+            <p class="muted small">To change these details, contact an administrator.</p>
+          </div>
+
+          <div class="card text-card">
+            <h2>Change password</h2>
+            <form id="password-form" class="stack-form">
+              <label for="current-password">Current password</label>
+              <input id="current-password" name="current" type="password" autocomplete="current-password" required>
+
+              <label for="new-password">New password</label>
+              <input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" maxlength="256" required>
+
+              <label for="confirm-password">Confirm new password</label>
+              <input id="confirm-password" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" required>
+
+              <p id="password-feedback" class="form-message" role="status" hidden></p>
+              <button id="password-button" class="primary" type="submit">Change password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACCOUNT REQUESTS (administrators only) -->
+      <section id="view-admin" class="view" hidden>
+        <div class="card text-card">
+          <div class="admin-head">
+            <h2>Account requests</h2>
+            <button id="refresh-accounts" type="button">Refresh</button>
+          </div>
+          <p class="muted">Approve people who should have access. Declined and pending people can't log in.</p>
+          <p id="admin-feedback" class="form-message" role="status" hidden></p>
+
+          <!-- Edit someone's profile (opens when you press Edit in the table below) -->
+          <form id="edit-account" class="stack-form edit-account" hidden>
+            <h3>Edit profile <span id="edit-login" class="muted small"></span></h3>
+            <label for="edit-first">First name</label>
+            <input id="edit-first" type="text" maxlength="50" required>
+            <label for="edit-last">Last name</label>
+            <input id="edit-last" type="text" maxlength="50" required>
+            <label for="edit-email">Email</label>
+            <input id="edit-email" type="email" maxlength="120" required>
+            <label for="edit-phone">Contact number</label>
+            <input id="edit-phone" type="tel" maxlength="20" required>
+            <label for="edit-agency">Agency</label>
+            <select id="edit-agency" required></select>
+            <label for="edit-position">Position</label>
+            <input id="edit-position" type="text" maxlength="80" required>
+            <label for="edit-password">New password</label>
+            <input id="edit-password" type="password" minlength="8" maxlength="256" autocomplete="new-password"
+                   placeholder="Leave empty to keep the current password">
+            <span class="field-hint">Use this when someone forgot their password. Tell them the new one; they are logged out when you save.</span>
+            <label for="edit-role">Role</label>
+            <select id="edit-role" required>
+              <option value="data_steward">Data Steward</option>
+              <option value="data_owner">Data Owner</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <p class="muted small">The login name always stays the same.</p>
+            <p id="edit-feedback" class="form-message" role="alert" hidden></p>
+            <div class="submit-row">
+              <button id="edit-save" class="primary" type="submit">Save changes</button>
+              <button id="edit-cancel" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <h3>Waiting for approval <span id="pending-count" class="muted"></span></h3>
+          <div id="pending-list" class="account-list"></div>
+
+          <h3>All accounts</h3>
+          <div class="table-wrap">
+            <table class="accounts-table">
+              <thead><tr><th>Name</th><th>Agency</th><th>Position</th><th>Role</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+              <tbody id="accounts-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY SUBMISSIONS (Data Stewards): files sent to the Data Owner for approval -->
+      <section id="view-submissions" class="view" hidden>
+        <div class="card text-card">
+          <h2>Submit a file for approval</h2>
+          <p class="muted">Your file goes to a Data Owner of <strong id="submit-agency">your agency</strong>.
+             They can approve it (it is then published to the PSA drive), return it for revision, or reject it.
+             Up to <span id="submit-max">50</span> MB.</p>
+          <input id="submit-file" type="file" hidden>
+          <div class="submit-row">
+            <button id="submit-pick" class="primary" type="button">Choose a file and submit</button>
+            <button id="refresh-submissions" type="button">Refresh</button>
+          </div>
+          <p id="submissions-feedback" class="form-message" role="status" hidden></p>
+
+          <h3>Your submissions</h3>
+          <div id="submissions-list" class="account-list"></div>
+        </div>
+      </section>
+
+      <!-- FOR APPROVAL (Data Owners and administrators) -->
+      <section id="view-review" class="view" hidden>
+        <div class="card text-card">
+          <div class="admin-head">
+            <h2>For approval <span id="review-count" class="muted"></span></h2>
+            <span class="review-tools">
+              <select id="review-filter" aria-label="Show">
+                <option value="pending">Waiting for review</option>
+                <option value="all">All files</option>
+              </select>
+              <button id="refresh-review" type="button">Refresh</button>
+            </span>
+          </div>
+          <p class="muted">Files that Data Stewards of your agency submitted. <em>Approve</em> publishes the file to the
+             agency's folder in the PSA drive (connect to the drive first on <a href="#files">My files</a>).</p>
+          <p id="review-feedback" class="form-message" role="status" hidden></p>
+          <div id="review-list" class="account-list"></div>
+        </div>
+      </section>
+
+      <!-- MESSAGES (administrators only): what people sent from "Contact us" -->
+      <section id="view-messages" class="view" hidden>
+        <div class="card text-card">
+          <div class="admin-head">
+            <h2>Messages <span id="messages-count" class="muted"></span></h2>
+            <button id="refresh-messages" type="button">Refresh</button>
+          </div>
+          <p class="muted">Messages sent from <em>Contact us</em>, newest first. They are also saved in <code>messages.xlsx</code>.</p>
+          <div class="toolbar">
+            <input id="messages-search" type="search" placeholder="Search by name, email, subject or message...">
+            <button id="messages-search-button" class="primary" type="button">Search</button>
+            <button id="messages-search-clear" type="button">Clear</button>
+          </div>
+          <p id="messages-feedback" class="form-message" role="status" hidden></p>
+          <div id="messages-list" class="account-list"></div>
+        </div>
+      </section>
+
+      <!-- TRASH (administrators only): deleted messages -->
+      <section id="view-trash" class="view" hidden>
+        <div class="card text-card">
+          <div class="admin-head">
+            <h2>Trash <span id="trash-count" class="muted"></span></h2>
+            <button id="refresh-trash" type="button">Refresh</button>
+          </div>
+          <p class="muted">Deleted messages stay here until you delete them forever. <em>Restore</em> puts one back in Messages.</p>
+          <p id="trash-feedback" class="form-message" role="status" hidden></p>
+          <div id="trash-list" class="account-list"></div>
+        </div>
+      </section>
+
+      <footer class="footer">Central Luzon Data Hub and Information System (CLDHIS)</footer>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

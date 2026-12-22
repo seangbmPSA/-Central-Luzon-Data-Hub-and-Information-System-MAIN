@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · CLDHIS</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-logo">CL</div>
+    <h1>Central Luzon Data Hub and Information System</h1>
+    <p class="abbr">CLDHIS</p>
+    <p id="login-subtitle" class="muted">Log in to upload and browse your files.</p>
+
+    <!-- Tabs (hidden if creating accounts is turned off) -->
+    <div id="tabs" class="tabs" role="tablist" hidden>
+      <button id="tab-login" class="tab active" type="button" role="tab">Log in</button>
+      <button id="tab-signup" class="tab" type="button" role="tab">Create account</button>
+    </div>
+
+    <p id="signup-success" class="form-message ok" role="status" hidden></p>
+
+    <!-- Log in -->
+    <form id="login-form">
+      <label for="login-username">Email</label>
+      <input id="login-username" name="username" type="text" autocomplete="username"
+             autocapitalize="none" spellcheck="false" required autofocus>
+
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button id="login-button" class="primary wide" type="submit">Log in</button>
+    </form>
+
+    <!-- Create account -->
+    <form id="signup-form" hidden>
+      <div class="field-row">
+        <div>
+          <label for="first_name">First name</label>
+          <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="50" required>
+        </div>
+        <div>
+          <label for="last_name">Last name</label>
+          <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="50" required>
+        </div>
+      </div>
+
+      <label for="role">Role</label>
+      <select id="role" name="role" required>
+        <option value="">Select your role</option>
+        <option value="data_steward">Data Steward</option>
+        <option value="data_owner">Data Owner</option>
+        <option value="admin">Administrator</option>
+      </select>
+      <span class="field-hint">An administrator confirms your role when approving your account.</span>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+      <span class="field-hint">You will log in with this email address.</span>
+
+      <label for="phone">Contact number</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="e.g. 0917 123 4567" required>
+
+      <div class="field-row">
+        <div>
+          <label for="agency">Agency</label>
+          <select id="agency" name="agency" required>
+            <option value="">Select your agency</option>
+          </select>
+        </div>
+        <div>
+          <label for="position">Position</label>
+          <input id="position" name="position" type="text" autocomplete="organization-title" maxlength="80" required>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password"
+                 minlength="8" maxlength="256" required>
+        </div>
+        <div>
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password"
+                 minlength="8" maxlength="256" required>
+        </div>
+      </div>
+      <span class="field-hint">At least 8 characters</span>
+
+      <span class="field-hint">An administrator reviews every new account. You can log in once it is approved.</span>
+
+      <p id="signup-error" class="form-error" role="alert" hidden></p>
+      <button id="signup-button" class="primary wide" type="submit">Create account</button>
+    </form>
+  </main>
+
+  <script src="/login.js"></script>
+</body>
+</html>
