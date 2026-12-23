@@ -1,0 +1,37 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20210511 09:00";
+DECIMALS=14;
+SHOWDECIMALS=0;
+MATRIX="3A5DWPS0";
+COPYRIGHT=NO;
+SUBJECT-CODE="3A";
+SUBJECT-AREA="Environment";
+DESCRIPTION="Physical Supply Table for Water Resources";
+TITLE="Water Accounts of the Philippines: Physical Water Supply Table by Year, Inputs and Industry";
+CONTENTS="Water Accounts of the Philippines: Physical Water Supply Table";
+STUB="Year","Inputs";
+HEADING="Industry";
+VALUES("Year")="2025";
+VALUES("Inputs")="..Surface water";
+VALUES("Industry")="Agriculture, Forestry and Fishing";
+TIMEVAL("Year")=TLIST(A1),"2025";
+LAST-UPDATED="20260903 16:00";
+UNITS="in million cubic meters";
+CONTACT="Environment and Natural Resources Accounts Division#Philippine Statistics Authority#21st Floor PSA Complex East Avenue, Diliman, Quezon City#Tel:(+632)8376-2041#enrad.staff@psa.gov.ph";
+SOURCE="Philippine Statistics Authority";
+NOTEX="<strong>Definition:</strong>##Physical Supply Table for Water Resources##The physical supply and use tables (SUT) for water resources describe the flows of water to and from the environment and the economy. #It covers three types of flows:##1. Abstractio"
+"n of water from the environment into the economy;#2. Flows within the economy;  and#3. Return flows from the economy back to the environment.##The supply table focuses on where the water comes from.#The environment provides all water abstracted water to "
+"be supplied to the different sectors of the economy, either for own use or for distribution to other economic units.#Once water is no longer needed for any economic activity, it is considered supplied back to the environment by the different industries a"
+"nd households.##<strong>Method of Computation/Estimation Procedure:</strong>##<a href='https://psa.gov.ph/sites/default/files/Water%20Accounts%20of%20the%20Philippines.pdf'>Estimation procedure and complete list of data sources are documented in the Tech"
+"nical Report</a>";
+NEXT-UPDATE="20260918 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="Administrative Data";
+TABLEID="3A5DWPS0";
+UPDATE-FREQUENCY="Annual";
+DATA=
+"." 
+;
