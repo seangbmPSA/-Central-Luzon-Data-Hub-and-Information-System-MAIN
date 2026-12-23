@@ -36,6 +36,9 @@ import auth
 import drive
 import inbox
 import submissions
+import datasets
+import dataset_store
+
 
 PROJECT_NAME = "Central Luzon Data Hub and Information System (CLDHIS)"
 
@@ -522,6 +525,49 @@ class Handler(BaseHTTPRequestHandler):
             except auth.StorageError as problem:
                 return self.send_error_json(503, str(problem))
             return self.send_json({"accounts": accounts})
+    
+        if path == "/api/datasets":                   # approved & visualizable datasets
+            if not self.require_user():
+                return
+            agency = (parse_qs(url.query).get("agency") or [""])[0] or None
+            include_archived = "archived" in parse_qs(url.query) and auth.is_admin(self.current_user())
+            return self.send_json({"datasets": dataset_store.list_datasets(agency=agency, include_archived=include_archived)})
+
+        found = re.fullmatch(r"/api/datasets/([0-9a-f]{12})", path)
+        if found:                                     # normalized JSON snapshot for one approved dataset
+            if not self.require_user():
+                return
+            entry = dataset_store.get_dataset(found.group(1))
+            if entry is None:
+                return self.send_error_json(404, "Dataset not found")
+            return self.send_json(entry)
+
+        found = re.fullmatch(r"/api/submissions/([0-9a-f]{12})/preview", path)
+        if found:                                     # pre-approval chart preview (steward or reviewer only)
+            user = self.require_user()
+            if not user:
+                return
+            try:
+                account = auth.get_user(user) or {}
+                item = submissions.get(found.group(1))
+            except auth.AccountError as problem:
+                return self.send_error_json(problem.status, str(problem))
+            except auth.StorageError as problem:
+                return self.send_error_json(503, str(problem))
+            if item["steward"] != user and not submissions.can_review(account, item):
+                return self.send_error_json(403, "You can't preview this file")
+            stored = submissions.file_path(item["id"])
+            if not os.path.isfile(stored):
+                return self.send_error_json(404, "The file is missing")
+            sheet = (parse_qs(url.query).get("sheet") or [None])[0]
+            try:
+                parsed = dataset_store.preview_submission(
+                    item["id"], item.get("revision", 1), stored, item["file_name"], sheet=sheet
+                )
+            except datasets.DatasetError as problem:
+                return self.send_error_json(422, str(problem))
+            return self.send_json({"submission": submissions.public_view(item), "data": parsed})
+
 
         # Anything else is a page from the "public" folder.
         if path == "/":
@@ -669,8 +715,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error_json(problem.status, str(problem))
             except auth.StorageError as problem:
                 return self.send_error_json(503, str(problem))
+
+            dataset_entry = None
+            dataset_warning = ""
+            if data["action"] == "approve":
+                stored = submissions.file_path(item["id"])
+                ext = os.path.splitext(item["file_name"])[1].lower()
+                if ext in datasets.SUPPORTED_EXTENSIONS and os.path.isfile(stored):
+                    try:
+                        parsed = datasets.parse_file(stored, original_name=item["file_name"])
+                        config = data.get("datasetConfig") if isinstance(data.get("datasetConfig"), dict) else {}
+                        dataset_entry = dataset_store.save_dataset(item, parsed, user, config=config)
+                    except datasets.DatasetError as problem:
+                        dataset_warning = f"Published to Drive, but could not generate dashboard chart: {problem}"
+
             print(f"  '{user}' {data['action']} the file '{item['file_name']}' from {item['agency']}", file=sys.stderr)
-            return self.send_json({"submission": submissions.public_view(item)})
+            return self.send_json({
+                "submission": submissions.public_view(item),
+                "dataset": dataset_entry,
+                "datasetWarning": dataset_warning,
+            })
+
 
         if path == "/api/admin/messages/read":        # administrators: they have opened the Messages page
             admin = self.require_admin()
@@ -751,6 +816,17 @@ class Handler(BaseHTTPRequestHandler):
             session_set(ticket, "drive", login)
             session_set(ticket, "flow", None)
             return self.send_json({"connected": True})
+        
+        if path == "/api/admin/datasets/status":
+            if not self.require_admin():
+                return
+            data = self.read_json_body()
+            if data is None or not isinstance(data.get("id"), str) or data.get("status") not in ("active", "archived"):
+                return self.send_error_json(400, "Bad request")
+            updated = dataset_store.set_status(data["id"], data["status"])
+            if updated is None:
+                return self.send_error_json(404, "Dataset not found")
+            return self.send_json({"dataset": updated})
 
         if path == "/api/logout":
             ticket = self.ticket()

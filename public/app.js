@@ -2,21 +2,21 @@
 // It talks to server.py using fetch().
 
 // Grab the page elements we need to work with
-const fileList   = document.getElementById("file-list");
-const emptyMsg   = document.getElementById("empty");
-const countEl    = document.getElementById("count");
-const searchBox  = document.getElementById("search");
-const sortBox    = document.getElementById("sort");
-const limitEl    = document.getElementById("limit");
+const fileList = document.getElementById("file-list");
+const emptyMsg = document.getElementById("empty");
+const countEl = document.getElementById("count");
+const searchBox = document.getElementById("search");
+const sortBox = document.getElementById("sort");
+const limitEl = document.getElementById("limit");
 const breadcrumb = document.getElementById("breadcrumb");
 const filesError = document.getElementById("files-error");
 const connectCard = document.getElementById("drive-connect");
 const connectStatus = document.getElementById("connect-status");
 const connectButton = document.getElementById("connect-button");
 let connectTimer = null;
-const sidebar    = document.getElementById("sidebar");
-const backdrop   = document.getElementById("sidebar-backdrop");
-const pageTitle  = document.getElementById("page-title");
+const sidebar = document.getElementById("sidebar");
+const backdrop = document.getElementById("sidebar-backdrop");
+const pageTitle = document.getElementById("page-title");
 
 let rootFiles = [];                                   // files at the top of the drive (used for the dashboard numbers)
 let listing = { path: "", folders: [], files: [] };   // the folder shown on My files
@@ -51,7 +51,7 @@ async function sendJson(url, body) {
       body: JSON.stringify(body),
     });
     let data = {};
-    try { data = await response.json(); } catch {}
+    try { data = await response.json(); } catch { }
     return { ok: response.ok, data };
   } catch (error) {
     const message = error.message === "Not logged in" ? "Please log in again." : "Could not reach the server.";
@@ -88,11 +88,11 @@ function timeAgo(seconds) {
 
 // Which group a file belongs to, based on its extension
 const TYPE_GROUPS = {
-  Images:    ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"],
+  Images: ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"],
   Documents: ["pdf", "doc", "docx", "txt", "md", "xls", "xlsx", "csv", "ppt", "pptx"],
-  Video:     ["mp4", "mov", "webm", "mkv", "avi"],
-  Audio:     ["mp3", "wav", "ogg", "m4a", "flac"],
-  Archives:  ["zip", "rar", "7z", "tar", "gz"],
+  Video: ["mp4", "mov", "webm", "mkv", "avi"],
+  Audio: ["mp3", "wav", "ogg", "m4a", "flac"],
+  Archives: ["zip", "rar", "7z", "tar", "gz"],
 };
 const GROUP_ICONS = { Images: "🖼️", Documents: "📄", Video: "🎬", Audio: "🎵", Archives: "🗜️", Other: "📁" };
 
@@ -126,7 +126,8 @@ function showView() {
   let name = location.hash.slice(1);
   if (!(name in TITLES) || ((name === "admin" || name === "messages" || name === "trash") && !isAdmin)) name = "home";
   if ((name === "submissions" && myRole !== "data_steward") ||
-      (name === "review" && myRole !== "admin" && myRole !== "data_owner")) name = "home";
+    (name === "review" && myRole !== "admin" && myRole !== "data_owner")) name = "home";
+  if (name === "dashboard" && window.loadDatasetsList) window.loadDatasetsList();
 
   for (const view of document.querySelectorAll(".view")) {
     view.hidden = view.id !== "view-" + name;
@@ -256,7 +257,7 @@ function showDashboardLink(space, url) {
   title.textContent = "Open the dashboard in Power BI";
   const note = document.createElement("p");
   note.textContent = "Power BI doesn't allow this dashboard to be shown inside CLDHIS. " +
-                     "Use the button to see the publication in Power BI.";
+    "Use the button to see the publication in Power BI.";
   const open = document.createElement("a");
   open.className = "button primary";
   open.href = url;
@@ -274,7 +275,7 @@ function fillDashboardSpaces(url, blocked = null) {
     space.innerHTML = "";
     space.classList.toggle("has-frame", Boolean(url));
 
-    if (url && blocked === true) {
+    if (url && blocked === true || url.includes("app.powerbi.com/links/")) {
       showDashboardLink(space, url);
     } else if (url) {
       const frame = document.createElement("iframe");
@@ -346,7 +347,7 @@ function statCards() {
   // Everyone else: the files in their agency folder (top level)
   const totalSize = rootFiles.reduce((sum, f) => sum + f.size, 0);
   const largest = rootFiles.reduce((best, f) => (!best || f.size > best.size ? f : best), null);
-  const newest  = rootFiles.reduce((best, f) => (!best || f.modified > best.modified ? f : best), null);
+  const newest = rootFiles.reduce((best, f) => (!best || f.modified > best.modified ? f : best), null);
   return [
     { label: "Files", value: rootFiles.length, note: "in the shared drive (top level)" },
     { label: "Storage used", value: formatSize(totalSize), note: "across those files" },
@@ -384,7 +385,7 @@ async function loadDashboardStats() {
     const response = await api("/api/dashboard");
     const data = await response.json();
     if (response.ok) dashboardInfo = data;
-  } catch {}
+  } catch { }
   renderStatCards();
 }
 
@@ -498,7 +499,7 @@ function renderFileList() {
 
   if (sort === "name") files.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "size") files.sort((a, b) => b.size - a.size);
-  if (sort === "new")  files.sort((a, b) => b.modified - a.modified);
+  if (sort === "new") files.sort((a, b) => b.modified - a.modified);
 
   renderBreadcrumb();
   fileList.innerHTML = "";
@@ -588,7 +589,7 @@ async function loadFiles(path = currentPath, refresh = false) {
   let ok = false;
   try {
     const response = await api("/api/files" + (query.toString() ? "?" + query : ""));
-    try { data = await response.json(); } catch {}
+    try { data = await response.json(); } catch { }
     ok = response.ok;
     if (!ok && !data.error) data.error = "The file list could not be loaded.";
   } catch (error) {
@@ -721,7 +722,7 @@ function renderAccounts(accounts) {
     const actions = document.createElement("div");
     actions.className = "account-actions";
     actions.append(reviewButton(account.username, "approve", "Approve", "primary"),
-                   reviewButton(account.username, "decline", "Decline", "delete"));
+      reviewButton(account.username, "decline", "Decline", "delete"));
     card.append(info, actions);
     pendingList.append(card);
   }
@@ -756,7 +757,7 @@ function renderAccounts(accounts) {
       if (account.status !== "declined") actions.append(reviewButton(account.username, "decline", "Decline", "delete"));
     }
     row.append(textCell(name), textCell(account.agency), textCell(account.position),
-               textCell(ROLE_LABELS[account.role] || account.role), textCell(contact), status, actions);
+      textCell(ROLE_LABELS[account.role] || account.role), textCell(contact), status, actions);
     body.append(row);
   }
 }
@@ -924,13 +925,13 @@ function showMessages() {
     remove.className = "delete";
     remove.textContent = "Delete";
     remove.onclick = () => moveMessage("/api/admin/messages/delete", item, messagesFeedback,
-                                      "Moved to Trash.", loadMessages);
+      "Moved to Trash.", loadMessages);
     if (item.email) {
       const reply = document.createElement("a");
       reply.className = "button";
       // Opens a new Gmail message in a browser tab (instead of the computer's default mail program)
       reply.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(item.email) +
-                   "&su=" + encodeURIComponent("Re: " + item.subject);
+        "&su=" + encodeURIComponent("Re: " + item.subject);
       reply.target = "_blank";
       reply.rel = "noopener";
       reply.textContent = "Reply via Gmail";
@@ -1012,7 +1013,7 @@ function renderTrash(messages) {
     restore.type = "button";
     restore.textContent = "Restore";
     restore.onclick = () => moveMessage("/api/admin/trash/restore", item, trashFeedback,
-                                       "Restored to Messages.", loadTrash);
+      "Restored to Messages.", loadTrash);
     const purge = document.createElement("button");
     purge.type = "button";
     purge.className = "delete";
@@ -1077,7 +1078,7 @@ async function checkMessages() {
     const response = await api("/api/admin/messages-status");
     const data = await response.json();
     if (response.ok) showMessageNotice(data.unread);
-  } catch {}                    // a failed check is just tried again a minute later
+  } catch { }                    // a failed check is just tried again a minute later
 }
 
 async function markMessagesRead() {
@@ -1092,8 +1093,10 @@ document.getElementById("banner-close").onclick = () => {
 
 // ---------- File approval: Data Stewards submit, Data Owners decide ----------
 
-const SUBMISSION_LABELS = { pending: "Waiting for review", approved: "Approved",
-                            returned: "Returned for revision", rejected: "Rejected" };
+const SUBMISSION_LABELS = {
+  pending: "Waiting for review", approved: "Approved",
+  returned: "Returned for revision", rejected: "Rejected"
+};
 const submissionsFeedback = document.getElementById("submissions-feedback");
 const reviewFeedback = document.getElementById("review-feedback");
 let reviewItems = [];
@@ -1107,7 +1110,7 @@ function submissionPill(status) {
 
 function submissionLine(item) {
   return formatSize(item.size) + " · submitted " + item.submitted_on +
-         (Number(item.revision) > 1 ? " · revision " + item.revision : "");
+    (Number(item.revision) > 1 ? " · revision " + item.revision : "");
 }
 
 function fileLink(item, text) {
@@ -1149,12 +1152,12 @@ async function sendSubmission(file, resubmitId) {
   let ok = false;
   try {
     const response = await api("/api/submissions?name=" + encodeURIComponent(file.name) +
-                               (resubmitId ? "&resubmit=" + resubmitId : ""), {
+      (resubmitId ? "&resubmit=" + resubmitId : ""), {
       method: "PUT",
       headers: { "Content-Type": "application/octet-stream" },
       body: file,
     });
-    try { data = await response.json(); } catch {}
+    try { data = await response.json(); } catch { }
     ok = response.ok;
   } catch (error) {
     if (error.message === "Not logged in") return;
@@ -1192,7 +1195,7 @@ function renderSubmissions(items) {
       const done = document.createElement("div");
       done.className = "muted small";
       done.textContent = "Published to the drive as " + (item.published_as || item.file_name) +
-                         (item.reviewed_on ? " on " + item.reviewed_on : "") + ".";
+        (item.reviewed_on ? " on " + item.reviewed_on : "") + ".";
       card.append(done);
     }
     if (item.comment && (item.status === "returned" || item.status === "rejected")) {
@@ -1225,7 +1228,7 @@ async function loadSubmissions() {
     const response = await api("/api/submissions");
     const data = await response.json();
     if (response.ok) renderSubmissions(data.submissions);
-  } catch {}
+  } catch { }
 }
 
 const submitFile = document.getElementById("submit-file");
@@ -1240,7 +1243,7 @@ document.getElementById("refresh-submissions").onclick = loadSubmissions;
 
 async function decide(item, action, comment) {
   if (action === "approve" &&
-      !confirm("Approve \"" + item.file_name + "\" and publish it to the " + item.agency + " folder in the PSA drive?")) {
+    !confirm("Approve \"" + item.file_name + "\" and publish it to the " + item.agency + " folder in the PSA drive?")) {
     return;
   }
   if (action !== "approve" && !comment.trim()) {
@@ -1256,6 +1259,11 @@ async function decide(item, action, comment) {
     showFeedback(reviewFeedback, action === "approve"
       ? "Approved and published to the drive as " + done.published_as + "."
       : action === "return" ? "Returned to the Data Steward for revision." : "Rejected.", true);
+    const warn = result.data.datasetWarning ? " (" + result.data.datasetWarning + ")" : "";
+    showFeedback(reviewFeedback, action === "approve"
+      ? "Approved and published to the drive as " + done.published_as + "." + warn
+      : action === "return" ? "Returned to the Data Steward for revision." : "Rejected.", !result.data.datasetWarning);
+
   } else {
     showFeedback(reviewFeedback, result.data.error || "That did not work.", false);
   }
@@ -1311,14 +1319,21 @@ function renderReview() {
       reject.className = "delete";
       reject.textContent = "Reject";
       reject.onclick = () => decide(item, "reject", comment.value);
+      if (/\.(csv|xlsx|px)$/i.test(item.file_name) && window.previewSubmissionChart) {
+        const preview = document.createElement("button");
+        preview.type = "button";
+        preview.textContent = "Preview chart";
+        preview.onclick = () => window.previewSubmissionChart(item);
+        actions.append(preview);
+      }
       actions.append(fileLink(item, "Download to check the file"), approve, giveBack, reject);
       card.append(comment, actions);
     } else {
       const who = document.createElement("div");
       who.className = "muted small";
       who.textContent = (SUBMISSION_LABELS[item.status] || item.status) + " by " + (item.reviewer || "—") +
-                        (item.reviewed_on ? " on " + item.reviewed_on : "") +
-                        (item.status === "approved" && item.published_as ? " · published as " + item.published_as : "");
+        (item.reviewed_on ? " on " + item.reviewed_on : "") +
+        (item.status === "approved" && item.published_as ? " · published as " + item.published_as : "");
       card.append(who);
       if (item.comment) card.append(commentNote("Comment", item.comment));
       const actions = document.createElement("div");
@@ -1338,7 +1353,7 @@ async function loadReview() {
       reviewItems = data.submissions;
       renderReview();
     }
-  } catch {}
+  } catch { }
 }
 
 document.getElementById("review-filter").onchange = renderReview;
